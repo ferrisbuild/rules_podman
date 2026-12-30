@@ -7,7 +7,7 @@ Rules and macros for running and managing Podman containers.
 ## container_bash
 
 <pre>
-load("@rules_podman//:container.bzl", "container_bash")
+load("@ferris_rules_podman//:container.bzl", "container_bash")
 
 container_bash(<a href="#container_bash-name">name</a>, <a href="#container_bash-container_name">container_name</a>)
 </pre>
@@ -28,7 +28,7 @@ Start an interactive bash shell inside a running Podman container.
 ## container_logs
 
 <pre>
-load("@rules_podman//:container.bzl", "container_logs")
+load("@ferris_rules_podman//:container.bzl", "container_logs")
 
 container_logs(<a href="#container_logs-name">name</a>, <a href="#container_logs-container_name">container_name</a>)
 </pre>
@@ -49,7 +49,7 @@ Show logs of a Podman container.
 ## container_stop
 
 <pre>
-load("@rules_podman//:container.bzl", "container_stop")
+load("@ferris_rules_podman//:container.bzl", "container_stop")
 
 container_stop(<a href="#container_stop-name">name</a>, <a href="#container_stop-container_name">container_name</a>)
 </pre>
@@ -70,7 +70,7 @@ Stop a running Podman container.
 ## container_run
 
 <pre>
-load("@rules_podman//:container.bzl", "container_run")
+load("@ferris_rules_podman//:container.bzl", "container_run")
 
 container_run(<a href="#container_run-name">name</a>, <a href="#container_run-loader">loader</a>, <a href="#container_run-tag">tag</a>, <a href="#container_run-kwargs">**kwargs</a>)
 </pre>

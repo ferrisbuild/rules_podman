@@ -6,10 +6,10 @@ _NAME_REST_CHARS = _NAME_FIRST_CHARS + "_.-"
 
 def _validate_container_name(name):
     if not name or name[0] not in _NAME_FIRST_CHARS:
-        fail("Invalid container name '{}': must match [a-zA-Z0-9][a-zA-Z0-9_.-]*".format(name))
+        fail("Invalid container name '{}': must match [a-zA-Z0-9][a-zA-Z0-9_.-]* (pass a valid target/container_name with no spaces or shell metacharacters)".format(name))
     for i in range(1, len(name)):
         if name[i] not in _NAME_REST_CHARS:
-            fail("Invalid container name '{}': must match [a-zA-Z0-9][a-zA-Z0-9_.-]*".format(name))
+            fail("Invalid container name '{}': must match [a-zA-Z0-9][a-zA-Z0-9_.-]* (pass a valid target/container_name with no spaces or shell metacharacters)".format(name))
     return name
 
 def _regex_escape_name(name):
@@ -107,7 +107,7 @@ def _container_run_impl(ctx):
         loader_info = ctx.attr.loader[DefaultInfo]
         loader_bin = loader_info.files_to_run.executable
         if loader_bin == None:
-            fail("container_run '{}' loader target '{}' must be executable".format(ctx.label.name, ctx.attr.loader.label))
+            fail("container_run '{}' loader target '{}' must be executable (for example an `oci_load` target); for a remote image reference, pass a string like 'docker.io/library/postgres:16' instead of a label.".format(ctx.label.name, ctx.attr.loader.label))
         loader_files.append(loader_bin)
         runfiles_from_loader = loader_info.default_runfiles
 

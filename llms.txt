@@ -1,0 +1,136 @@
+# rules_podman
+
+> Bazel rules and Bzlmod toolchain for Podman. Downloads SHA-256-verified Podman (`v5.5.2`), `gvproxy`, and `vfkit` (macOS) binaries through Bzlmod and provides rules for running containers and Kubernetes manifests. Supports Bazel 8.x and 9.x. License: Apache-2.0. Module name in the Bazel Central Registry: `ferris_rules_podman`.
+
+## Install (MODULE.bazel)
+
+```starlark
+bazel_dep(name = "ferris_rules_podman", version = "0.1.1")
+
+podman = use_extension("@ferris_rules_podman//:extensions.bzl", "podman")
+use_repo(podman, "podman")
+```
+
+The default host toolchain (`@ferris_rules_podman//:podman_toolchain`) is registered automatically. Only declare `podman.toolchain(...)` in your root `MODULE.bazel` if you want to override versions or URLs:
+
+```starlark
+podman = use_extension("@ferris_rules_podman//:extensions.bzl", "podman")
+podman.toolchain(
+    name = "podman",
+    version = "v5.5.2",
+    linux_static_version = "v5.5.2",
+    gvproxy_version = "v0.7.3",
+    vfkit_version = "v0.6.1",
+)
+use_repo(podman, "podman")
+```
+
+## Public Rules and Macros (`@ferris_rules_podman//:defs.bzl`)
+
+| Symbol | Generated targets | Purpose |
+| --- | --- | --- |
+| `podman_container(name, image, ports, env, volumes, tag, **kwargs)` | `:{name}`, `:{base}.stop`, `:{base}.logs`, `:{base}.bash` | Idempotent container lifecycle; strips trailing `.run` from `{base}` |
+| `container_run(name, loader, tag, ports, env, volumes, command)` | `:{name}` | Starts or creates a container from a registry image string or an executable `oci_load` target |
+| `container_stop(name, container_name)` | `:{name}` | Stops a running container |
+| `container_logs(name, container_name)` | `:{name}` | Prints container logs |
+| `container_bash(name, container_name)` | `:{name}` | Opens an interactive `bash` shell inside a running container |
+| `podman_play_kube(name, manifest)` | `:{name}`, `:{name}.down` | Deploys or tears down a Kubernetes YAML/JSON manifest with `podman play kube` |
+| `podman_toolchain_rule(name, executable)` / `PodmanInfo` | custom toolchain | Defines a custom Podman toolchain for `@ferris_rules_podman//:podman_toolchain_type` |
+
+## BUILD.bazel Snippets
+
+### Container with ports, env, and mounted file
+
+```starlark
+load("@ferris_rules_podman//:defs.bzl", "podman_container")
+
+podman_container(
+    name = "postgres",
+    image = "docker.io/library/postgres:16",
+    ports = {"5432": "5432"},
+    env = {
+        "POSTGRES_PASSWORD": "postgres",
+        "POSTGRES_DB": "app",
+    },
+    volumes = {
+        ":init.sql": "/docker-entrypoint-initdb.d/init.sql",
+    },
+)
+```
+
+Commands: `bazel run //:postgres`, `bazel run //:postgres.logs`, `bazel run //:postgres.bash`, `bazel run //:postgres.stop`.
+
+### Container from a Bazel-built `oci_load` image
+
+```starlark
+load("@ferris_rules_podman//:defs.bzl", "podman_container")
+
+podman_container(
+    name = "api",
+    image = "//cmd/api:image_load",
+    tag = "localhost/api:latest",
+    ports = {"8080": "8080"},
+)
+```
+
+### Kubernetes manifest (`podman play kube`)
+
+```starlark
+load("@ferris_rules_podman//:defs.bzl", "podman_play_kube")
+
+podman_play_kube(
+    name = "stack",
+    manifest = "pod.yaml",
+)
+```
+
+Commands: `bazel run //:stack` (deploy) and `bazel run //:stack.down` (teardown).
+
+### Put `podman` on PATH with `bazel_env.bzl`
+
+```starlark
+load("@bazel_env.bzl", "bazel_env")
+
+bazel_env(
+    name = "bazel_env",
+    tools = {"podman": "@podman//:podman"},
+)
+```
+
+## Toolchain Attributes (`podman.toolchain`)
+
+| Attribute | Default | Notes |
+| --- | --- | --- |
+| `name` | required | Repository name (default registration uses `"podman"`) |
+| `version` | `"v5.5.2"` | `containers/podman` remote release (macOS and Windows) |
+| `linux_static_version` | `"v5.5.2"` | `mgoltzsche/podman-static` static build (Linux) |
+| `gvproxy_version` | `"v0.7.3"` | `containers/gvisor-tap-vsock` release |
+| `vfkit_version` | `"v0.6.1"` | `crc-org/vfkit` release (macOS only) |
+| `urls_override`, `gvproxy_urls_override`, `vfkit_urls_override` | `{}` | Map `<os>_<arch>` to custom URL |
+| `sha256_override`, `gvproxy_sha256_override`, `vfkit_sha256_override` | `{}` | Map `<os>_<arch>` to SHA-256 digest |
+
+Supported `<os>_<arch>` keys: `linux_amd64`, `linux_arm64`, `darwin_amd64`, `darwin_arm64`, `windows_amd64`, `windows_arm64`.
+
+## First-Time Machine Setup (macOS and Windows)
+
+Linux runs Podman natively. On macOS and Windows run once:
+
+```bash
+bazel run @podman//:setup
+bazel run @podman//:podman -- machine init
+bazel run @podman//:podman -- machine start
+```
+
+## Common Errors and Fixes
+
+- **Non-reproducible extension / missing SHA-256 when overriding version or URL:** Add matching `sha256_override`, `gvproxy_sha256_override`, or `vfkit_sha256_override` entries for every overridden platform key.
+- **`gvproxy` or `vfkit` missing on macOS:** Run `bazel run @podman//:setup` before `podman machine init`.
+- **`container_run ... loader target ... must be executable`:** Values starting with `//`, `:`, or `@` are resolved as executable `oci_load` targets; pass a registry image string (e.g. `"docker.io/library/postgres:16"`) for remote images.
+- **`Duplicate podman.toolchain(name = 'podman')`:** Only register `podman.toolchain(name = "podman", ...)` once in the root `MODULE.bazel` (root overrides transitive registrations).
+- **`Invalid container name`:** Target names must match `[a-zA-Z0-9][a-zA-Z0-9_.-]*`.
+
+## Docs
+
+- `README.md`: quickstart and usage overview
+- `docs/container.md`: Stardoc reference for `container_run`, `container_stop`, `container_logs`, `container_bash`
+- `docs/kube.md`: Stardoc reference for `podman_play_kube`

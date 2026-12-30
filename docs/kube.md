@@ -7,7 +7,7 @@ Rules and macros for deploying Kubernetes manifests with `podman play kube`.
 ## podman_play_kube
 
 <pre>
-load("@rules_podman//:kube.bzl", "podman_play_kube")
+load("@ferris_rules_podman//:kube.bzl", "podman_play_kube")
 
 podman_play_kube(<a href="#podman_play_kube-name">name</a>, <a href="#podman_play_kube-manifest">manifest</a>, <a href="#podman_play_kube-kwargs">**kwargs</a>)
 </pre>

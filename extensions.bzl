@@ -18,7 +18,7 @@ def _podman_ext_impl(module_ctx):
         seen_in_mod = {}
         for engine in mod.tags.toolchain:
             if engine.name in seen_in_mod:
-                fail("Duplicate podman.toolchain(name = '{}') in module '{}'".format(engine.name, mod.name))
+                fail("Duplicate podman.toolchain(name = '{}') in module '{}'. Declare each toolchain name once per module or use a distinct `name`.".format(engine.name, mod.name))
             seen_in_mod[engine.name] = True
 
             if engine.name in registrations:
@@ -27,7 +27,7 @@ def _podman_ext_impl(module_ctx):
                 elif engine.name in root_names:
                     continue
                 else:
-                    fail("Duplicate podman.toolchain(name = '{}') across modules".format(engine.name))
+                    fail("Duplicate podman.toolchain(name = '{}') across modules. Override it once in your root MODULE.bazel with `podman.toolchain(name = '{}', ...)` or use distinct names.".format(engine.name, engine.name))
 
             if mod.is_root:
                 root_names[engine.name] = True

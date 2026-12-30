@@ -179,9 +179,9 @@ def _podman_repo_impl(repo_ctx):
 
     platform_key = _detect_platform_key(repo_ctx)
     if platform_key not in urls:
-        fail("Unsupported platform or no URL configured for Podman: " + platform_key)
+        fail("Unsupported platform '{}' for Podman: add an entry to `urls_override` (and matching `sha256_override`) in `podman.toolchain(...)` in MODULE.bazel. Supported defaults: {}.".format(platform_key, ", ".join(sorted(_ALL_PLATFORMS))))
     if platform_key not in gvproxy_urls_map:
-        fail("Unsupported platform or no URL configured for gvproxy: " + platform_key)
+        fail("Unsupported platform '{}' for gvproxy: add an entry to `gvproxy_urls_override` (and matching `gvproxy_sha256_override`) in `podman.toolchain(...)` in MODULE.bazel. Supported defaults: {}.".format(platform_key, ", ".join(sorted(_ALL_PLATFORMS))))
 
     url = urls[platform_key]
     gvproxy_url = gvproxy_urls_map[platform_key]

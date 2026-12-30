@@ -1,0 +1,57 @@
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@ferris_rules_podman//:defs.bzl", "podman_container", "podman_play_kube")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+podman_container(
+    name = "postgres",
+    env = {
+        "POSTGRES_DB": "smoke",
+    },
+    image = "docker.io/library/postgres:16",
+    ports = {"5432": "5432"},
+    volumes = {":init.sql": "/docker-entrypoint-initdb.d/init.sql"},
+)
+
+podman_play_kube(
+    name = "app",
+    manifest = "manifest.yaml",
+)
+
+build_test(
+    name = "toolchain_and_rules_build_test",
+    targets = [
+        "@podman//:gvproxy",
+        "@podman//:podman",
+        "@podman//:setup",
+        "@ferris_rules_podman//:podman_toolchain_impl",
+        ":app",
+        ":app.down",
+        ":postgres",
+        ":postgres.bash",
+        ":postgres.logs",
+        ":postgres.stop",
+    ],
+)
+
+sh_test(
+    name = "smoke_test",
+    srcs = ["smoke_test.sh"],
+    args = [
+        "$(location @podman//:podman)",
+        "$(location :postgres)",
+        "$(location :postgres.stop)",
+        "$(location :postgres.logs)",
+        "$(location :postgres.bash)",
+        "$(location :app)",
+        "$(location :app.down)",
+    ],
+    data = [
+        ":app",
+        ":app.down",
+        ":postgres",
+        ":postgres.bash",
+        ":postgres.logs",
+        ":postgres.stop",
+        "@podman",
+    ],
+)

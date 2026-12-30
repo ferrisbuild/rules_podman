@@ -1,6 +1,6 @@
 module(
-    name = "rules_podman",
-    version = "0.1.0",
+    name = "ferris_rules_podman",
+    version = "0.0.0",
     bazel_compatibility = [">=8.0.0"],
 )
 

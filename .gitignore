@@ -1,4 +1,5 @@
 bazel-*
+e2e/smoke/MODULE.bazel.lock
 .idea/
 .bazelbsp/
 .DS_Store

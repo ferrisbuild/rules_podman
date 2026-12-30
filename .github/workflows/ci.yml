@@ -35,7 +35,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         bazel:
-          - { id: bazel-8, version: "", flags: "--lockfile_mode=error", targets: "//..." }
+          - { id: bazel-8, version: "8.8.2", flags: "--lockfile_mode=error", targets: "//..." }
           - { id: bazel-9, version: "9.x", flags: "--lockfile_mode=off", targets: "//tests/..." }
         exclude:
           - os: macos-latest
@@ -51,3 +51,6 @@ jobs:
           disk-cache: ${{ matrix.os }}-${{ matrix.bazel.id }}
       - name: Build and test
         run: bazel test ${{ matrix.bazel.flags }} --test_output=errors -- ${{ matrix.bazel.targets }}
+      - name: Build and test e2e/smoke
+        working-directory: e2e/smoke
+        run: bazel test --test_output=errors -- //...

@@ -1,0 +1,16 @@
+{
+  "homepage": "https://github.com/ferrisbuild/rules_podman",
+  "maintainers": [
+    {
+      "email": "xangcastle@gmail.com",
+      "github": "xangcastle",
+      "github_user_id": 13787208,
+      "name": "Cesar Abel"
+    }
+  ],
+  "repository": [
+    "github:ferrisbuild/rules_podman"
+  ],
+  "versions": [],
+  "yanked_versions": {}
+}

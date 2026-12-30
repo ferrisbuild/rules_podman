@@ -1,0 +1,22 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "rules_podman",
+  "description": "Bazel rules and Bzlmod toolchain for running containers and Kubernetes manifests with Podman.",
+  "excludeFolders": [
+    ".agents",
+    ".bcr",
+    ".github",
+    "e2e",
+    "tests"
+  ],
+  "excludeFiles": [
+    "LICENSE",
+    "MODULE.bazel.lock"
+  ],
+  "rules": [
+    "Load public rules from @ferris_rules_podman//:defs.bzl (podman_container, container_run, container_stop, container_logs, container_bash, podman_play_kube).",
+    "Declare bazel_dep(name = \"ferris_rules_podman\", version = \"0.1.1\") in MODULE.bazel; rules_podman registers its default host toolchain automatically.",
+    "When overriding version, linux_static_version, gvproxy_version, vfkit_version, or *_urls_override in podman.toolchain(), also set matching *_sha256_override entries to keep builds verified and reproducible.",
+    "On macOS and Windows, run bazel run @podman//:setup, bazel run @podman//:podman -- machine init, and bazel run @podman//:podman -- machine start once before running containers."
+  ]
+}

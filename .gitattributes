@@ -1,0 +1,10 @@
+docs/*.md linguist-generated=true
+
+.agents export-ignore
+.bazelrc export-ignore
+.bazelversion export-ignore
+.bcr export-ignore
+.gitattributes export-ignore
+.github export-ignore
+.gitignore export-ignore
+tests export-ignore
